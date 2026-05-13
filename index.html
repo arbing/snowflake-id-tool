@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Snowflake ID Tool</title>
+    <meta name="description" content="雪花算法 ID 生成和解析工具，支持批量生成、字段解析与复制。" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="masthead" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Snowflake Inspector</p>
+          <h1 id="page-title">雪花算法 ID 生成和解析工具</h1>
+          <p class="lede">按 Twitter epoch 和 42/5/5/12 bit 布局生成、拆解 ID，适合调试链路、日志排查和接口联调。</p>
+        </div>
+        <div class="stamp" aria-label="位段结构">
+          <span>42-bit time</span>
+          <span>5-bit dc</span>
+          <span>5-bit worker</span>
+          <span>12-bit seq</span>
+        </div>
+      </header>
+
+      <section class="workspace" aria-label="工具工作区">
+        <form class="panel generator" id="generator-form">
+          <div class="panel-head">
+            <div>
+              <p class="section-kicker">Generate</p>
+              <h2>批量生成</h2>
+            </div>
+            <button class="ghost-button" type="button" id="copy-generated">复制结果</button>
+          </div>
+
+          <div class="field-grid">
+            <label>
+              <span>数量</span>
+              <input id="count" type="number" min="1" max="1000" value="10" inputmode="numeric" />
+            </label>
+            <label>
+              <span>数据中心 ID</span>
+              <input id="datacenter" type="number" min="0" max="31" value="1" inputmode="numeric" />
+            </label>
+            <label>
+              <span>工作节点 ID</span>
+              <input id="worker" type="number" min="0" max="31" value="1" inputmode="numeric" />
+            </label>
+          </div>
+
+          <button class="primary-button" type="submit">生成 ID</button>
+          <p class="hint" id="generator-message" role="status" aria-live="polite">最多一次生成 1000 条。</p>
+
+          <div class="result-box">
+            <textarea id="generated-output" aria-label="生成的 ID 列表" readonly spellcheck="false"></textarea>
+          </div>
+        </form>
+
+        <section class="panel parser" aria-labelledby="parser-title">
+          <div class="panel-head">
+            <div>
+              <p class="section-kicker">Parse</p>
+              <h2 id="parser-title">解析 ID</h2>
+            </div>
+            <button class="ghost-button" type="button" id="copy-parsed">复制解析</button>
+          </div>
+
+          <label class="wide-label">
+            <span>Snowflake ID</span>
+            <input id="parse-input" type="text" inputmode="numeric" placeholder="例如 1998643570870124544" autocomplete="off" />
+          </label>
+
+          <div class="metrics" id="metrics" aria-live="polite">
+            <article>
+              <span>时间戳</span>
+              <strong id="metric-timestamp">—</strong>
+              <small id="metric-date">等待输入</small>
+            </article>
+            <article>
+              <span>数据中心</span>
+              <strong id="metric-datacenter">—</strong>
+              <small>0–31</small>
+            </article>
+            <article>
+              <span>工作节点</span>
+              <strong id="metric-worker">—</strong>
+              <small>0–31</small>
+            </article>
+            <article>
+              <span>序列号</span>
+              <strong id="metric-sequence">—</strong>
+              <small>0–4095</small>
+            </article>
+          </div>
+
+          <div class="bit-card" aria-label="位段拆分">
+            <div class="bit-row">
+              <span class="bit time">timestamp</span>
+              <span class="bit dc">datacenter</span>
+              <span class="bit worker">worker</span>
+              <span class="bit seq">sequence</span>
+            </div>
+            <code id="binary-output">输入 ID 后显示 64-bit 二进制</code>
+          </div>
+
+          <p class="hint error" id="parser-message" role="status" aria-live="polite"></p>
+        </section>
+      </section>
+
+      <section class="reference" aria-labelledby="reference-title">
+        <div>
+          <p class="section-kicker">Reference</p>
+          <h2 id="reference-title">解析规则</h2>
+        </div>
+        <pre><code>timestamp = (id &gt;&gt;&gt; 22) + 1288834974657
+datacenterId = (id &amp; 0x3E0000) &gt;&gt;&gt; 17
+workerId = (id &amp; 0x1F000) &gt;&gt;&gt; 12
+sequence = id &amp; 0xFFF</code></pre>
+      </section>
+    </main>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
